@@ -1,0 +1,172 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * @package FalconMedia_AgenticCheckout
+ * @author Henk Valk (henk@falconmedia.nl)
+ * Copyright (c) Falcon Media (www.falconmedia.nl)
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Config:etc/system_file.xsd">
+    <system>
+        <section id="falconmedia_agentic_checkout" translate="label" type="text" sortOrder="1450" showInDefault="1" showInWebsite="1" showInStore="1">
+            <class>separator-top</class>
+            <label>Agentic Checkout</label>
+            <tab>sales</tab>
+            <resource>FalconMedia_AgenticCheckout::config</resource>
+            <group id="general" translate="label" type="text" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>General</label>
+                <field id="enabled" translate="label" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Enable agentic checkout API</label>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="base_path" translate="label comment" type="text" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>API base path</label>
+                    <comment>Path below the store base URL, for example /acp/v1.</comment>
+                    <backend_model>FalconMedia\AgenticCheckout\Model\Config\Backend\BasePath</backend_model>
+                </field>
+                <field id="discovery_enabled" translate="label comment" type="select" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Publish discovery document</label>
+                    <comment>Serves /.well-known/acp.json for this store view.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="session_ttl" translate="label comment" type="text" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Session lifetime (minutes)</label>
+                    <comment>Open sessions older than this are removed by cron.</comment>
+                    <validate>validate-digits validate-greater-than-zero</validate>
+                </field>
+                <field id="signature_required" translate="label comment" type="select" sortOrder="50" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Require request signature</label>
+                    <comment>Rejects requests without a valid Signature and Timestamp header.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="signature_skew" translate="label comment" type="text" sortOrder="60" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Allowed clock skew (seconds)</label>
+                    <comment>Maximum difference between the Timestamp header and the server time.</comment>
+                    <validate>validate-digits validate-greater-than-zero</validate>
+                </field>
+                <field id="rate_limit" translate="label comment" type="text" sortOrder="70" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Requests per minute per client</label>
+                    <comment>Set 0 to disable the built-in limiter.</comment>
+                    <validate>validate-digits</validate>
+                </field>
+                <field id="guest_only" translate="label comment" type="select" sortOrder="80" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Guest orders only</label>
+                    <comment>Yes: every order is placed as a guest order, even when the buyer email belongs to a customer account. No: a buyer email that belongs to a customer account is asked to sign in on the store.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="debug_logging" translate="label comment" type="select" sortOrder="90" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Log error messages</label>
+                    <comment>Adds the exception message to the log entry of a failed request. Messages can contain request data, so keep off in production.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+            </group>
+            <group id="catalog" translate="label" type="text" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Catalog</label>
+                <field id="product_types" translate="label comment" type="multiselect" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Allowed product types</label>
+                    <comment>The item id of a request is the product SKU.</comment>
+                    <source_model>FalconMedia\AgenticCheckout\Model\Config\Source\ProductTypes</source_model>
+                </field>
+                <field id="allow_backorders" translate="label comment" type="select" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Allow backordered items</label>
+                    <comment>Unconfirmed scenario. Keep off unless the agent platform supports it.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="allow_virtual" translate="label comment" type="select" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Allow virtual and downloadable products</label>
+                    <comment>Unconfirmed scenario. Keep off unless the agent platform supports it.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="allow_hidden" translate="label comment" type="select" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Allow products that are not visible in the catalog</label>
+                    <comment>When off, products with visibility "Not Visible Individually" are rejected.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+            </group>
+            <group id="fulfillment" translate="label" type="text" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Fulfillment</label>
+                <field id="shipping_methods" translate="label comment" type="multiselect" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Allowed shipping methods</label>
+                    <comment>Leave empty to offer every method that returns a rate.</comment>
+                    <source_model>FalconMedia\AgenticCheckout\Model\Config\Source\ShippingMethods</source_model>
+                </field>
+            </group>
+            <group id="limits" translate="label" type="text" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Order limits</label>
+                <field id="min_total" translate="label comment" type="text" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Minimum order total</label>
+                    <comment>In the base currency. Set 0 for no minimum.</comment>
+                    <validate>validate-number validate-zero-or-greater</validate>
+                </field>
+                <field id="max_total" translate="label comment" type="text" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Maximum order total</label>
+                    <comment>In the base currency. Set 0 for no maximum.</comment>
+                    <validate>validate-number validate-zero-or-greater</validate>
+                </field>
+                <field id="countries" translate="label comment" type="multiselect" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Allowed shipping countries</label>
+                    <comment>Leave empty to allow every country the store ships to.</comment>
+                    <source_model>Magento\Directory\Model\Config\Source\Country</source_model>
+                </field>
+                <field id="max_open_sessions" translate="label comment" type="text" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Maximum open sessions per client</label>
+                    <comment>New sessions are refused above this number. Set 0 for no limit.</comment>
+                    <validate>validate-digits validate-zero-or-greater</validate>
+                </field>
+            </group>
+            <group id="legal" translate="label" type="text" sortOrder="50" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Legal links</label>
+                <field id="require_links" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Require all three links before completing</label>
+                    <comment>Sessions cannot be completed while a link below is empty.</comment>
+                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
+                </field>
+                <field id="terms_url" translate="label" type="text" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Terms of use URL</label>
+                    <backend_model>FalconMedia\AgenticCheckout\Model\Config\Backend\HttpsUrl</backend_model>
+                </field>
+                <field id="privacy_url" translate="label" type="text" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Privacy policy URL</label>
+                    <backend_model>FalconMedia\AgenticCheckout\Model\Config\Backend\HttpsUrl</backend_model>
+                </field>
+                <field id="return_url" translate="label" type="text" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Return policy URL</label>
+                    <backend_model>FalconMedia\AgenticCheckout\Model\Config\Backend\HttpsUrl</backend_model>
+                </field>
+            </group>
+            <group id="payment" translate="label" type="text" sortOrder="60" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Hosted payment</label>
+                <field id="method_code" translate="label comment" type="select" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Payment method</label>
+                    <comment>Only payment methods with a pay URL provider are listed. Completing a session is disabled until one is selected or another payment handler is installed.</comment>
+                    <source_model>FalconMedia\AgenticCheckout\Model\Config\Source\PaymentMethods</source_model>
+                </field>
+                <field id="order_status" translate="label" type="select" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Order status after completion</label>
+                    <source_model>FalconMedia\AgenticCheckout\Model\Config\Source\PendingPaymentStatus</source_model>
+                </field>
+                <field id="unpaid_lifetime_minutes" translate="label comment" type="text" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Cancel unpaid orders after (minutes)</label>
+                    <comment>Orders placed through a checkout session and still unpaid after this time are canceled. 0 disables the cancellation. Payment methods with a due date at or below this lifetime, and bank transfer, are left to the payment provider.</comment>
+                    <validate>validate-digits validate-zero-or-greater</validate>
+                </field>
+            </group>
+            <group id="webhook" translate="label" type="text" sortOrder="70" showInDefault="1" showInWebsite="1" showInStore="1">
+                <label>Outbound webhooks</label>
+                <field id="url" translate="label comment" type="text" sortOrder="10" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Webhook URL</label>
+                    <comment>HTTPS only. Private and loopback addresses are rejected.</comment>
+                    <backend_model>FalconMedia\AgenticCheckout\Model\Config\Backend\WebhookUrl</backend_model>
+                </field>
+                <field id="secret" translate="label" type="obscure" sortOrder="20" showInDefault="1" showInWebsite="1" showInStore="1">
+                    <label>Webhook signing secret</label>
+                    <backend_model>Magento\Config\Model\Config\Backend\Encrypted</backend_model>
+                </field>
+                <field id="events" translate="label" type="multiselect" sortOrder="30" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
+                    <label>Events to send</label>
+                    <source_model>FalconMedia\AgenticCheckout\Model\Config\Source\WebhookEvents</source_model>
+                </field>
+            </group>
+        </section>
+    </system>
+</config>

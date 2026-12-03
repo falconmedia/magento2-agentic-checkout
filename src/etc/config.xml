@@ -1,0 +1,56 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * @package FalconMedia_AgenticCheckout
+ * @author Henk Valk (henk@falconmedia.nl)
+ * Copyright (c) Falcon Media (www.falconmedia.nl)
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Store:etc/config.xsd">
+    <default>
+        <falconmedia_agentic_checkout>
+            <general>
+                <enabled>0</enabled>
+                <base_path>/acp/v1</base_path>
+                <discovery_enabled>0</discovery_enabled>
+                <session_ttl>60</session_ttl>
+                <signature_required>1</signature_required>
+                <signature_skew>300</signature_skew>
+                <rate_limit>120</rate_limit>
+                <guest_only>1</guest_only>
+                <debug_logging>0</debug_logging>
+            </general>
+            <catalog>
+                <product_types>simple</product_types>
+                <allow_backorders>0</allow_backorders>
+                <allow_virtual>0</allow_virtual>
+                <allow_hidden>0</allow_hidden>
+            </catalog>
+            <fulfillment>
+                <shipping_methods></shipping_methods>
+            </fulfillment>
+            <limits>
+                <min_total>0</min_total>
+                <max_total>0</max_total>
+                <countries></countries>
+                <max_open_sessions>50</max_open_sessions>
+            </limits>
+            <legal>
+                <require_links>1</require_links>
+                <terms_url></terms_url>
+                <privacy_url></privacy_url>
+                <return_url></return_url>
+            </legal>
+            <payment>
+                <method_code></method_code>
+                <order_status>pending_payment</order_status>
+                <unpaid_lifetime_minutes>480</unpaid_lifetime_minutes>
+            </payment>
+            <webhook>
+                <url></url>
+                <secret></secret>
+                <events>order_create,order_update</events>
+            </webhook>
+        </falconmedia_agentic_checkout>
+    </default>
+</config>

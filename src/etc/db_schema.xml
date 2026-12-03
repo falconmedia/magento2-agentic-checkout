@@ -1,0 +1,106 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * @package FalconMedia_AgenticCheckout
+ * @author Henk Valk (henk@falconmedia.nl)
+ * Copyright (c) Falcon Media (www.falconmedia.nl)
+ */
+-->
+<schema xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:Setup/Declaration/Schema/etc/schema.xsd">
+    <table name="falconmedia_agentic_client" resource="default" engine="innodb" comment="Agentic checkout API clients">
+        <column xsi:type="int" name="entity_id" unsigned="true" nullable="false" identity="true" comment="Client ID"/>
+        <column xsi:type="varchar" name="name" nullable="false" length="128" comment="Client name"/>
+        <column xsi:type="varchar" name="key_prefix" nullable="false" length="16" comment="Non-secret key prefix for display"/>
+        <column xsi:type="varchar" name="key_hash" nullable="false" length="64" comment="SHA-256 of the API key"/>
+        <column xsi:type="text" name="signing_secret" nullable="false" comment="Encrypted request signing secret"/>
+        <column xsi:type="smallint" name="is_active" unsigned="true" nullable="false" default="1" comment="Active flag"/>
+        <column xsi:type="timestamp" name="created_at" nullable="false" default="CURRENT_TIMESTAMP" on_update="false" comment="Created at"/>
+        <column xsi:type="timestamp" name="revoked_at" nullable="true" comment="Revoked at"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="entity_id"/>
+        </constraint>
+        <constraint xsi:type="unique" referenceId="FALCONMEDIA_AGENTIC_CLIENT_KEY_HASH">
+            <column name="key_hash"/>
+        </constraint>
+    </table>
+    <table name="falconmedia_agentic_session" resource="default" engine="innodb" comment="Agentic checkout sessions">
+        <column xsi:type="int" name="entity_id" unsigned="true" nullable="false" identity="true" comment="Session ID"/>
+        <column xsi:type="varchar" name="public_id" nullable="false" length="64" comment="Public session ID"/>
+        <column xsi:type="int" name="client_id" unsigned="true" nullable="false" comment="API client ID"/>
+        <column xsi:type="smallint" name="store_id" unsigned="true" nullable="false" comment="Store ID"/>
+        <column xsi:type="int" name="quote_id" unsigned="true" nullable="true" comment="Quote ID"/>
+        <column xsi:type="int" name="order_id" unsigned="true" nullable="true" comment="Order ID"/>
+        <column xsi:type="varchar" name="state" nullable="false" length="32" default="open" comment="Stored state"/>
+        <column xsi:type="text" name="buyer" nullable="true" comment="Buyer JSON"/>
+        <column xsi:type="text" name="fulfillment_details" nullable="true" comment="Fulfillment details JSON"/>
+        <column xsi:type="timestamp" name="created_at" nullable="false" default="CURRENT_TIMESTAMP" on_update="false" comment="Created at"/>
+        <column xsi:type="timestamp" name="updated_at" nullable="false" default="CURRENT_TIMESTAMP" on_update="true" comment="Updated at"/>
+        <column xsi:type="timestamp" name="expires_at" nullable="false" default="CURRENT_TIMESTAMP" on_update="false" comment="Expires at"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="entity_id"/>
+        </constraint>
+        <constraint xsi:type="unique" referenceId="FALCONMEDIA_AGENTIC_SESSION_PUBLIC_ID">
+            <column name="public_id"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="FALCONMEDIA_AGENTIC_SESSION_QUOTE_ID_QUOTE_ENTITY_ID" table="falconmedia_agentic_session" column="quote_id" referenceTable="quote" referenceColumn="entity_id" onDelete="SET NULL"/>
+        <constraint xsi:type="foreign" referenceId="FALCONMEDIA_AGENTIC_SESSION_ORDER_ID_SALES_ORDER_ENTITY_ID" table="falconmedia_agentic_session" column="order_id" referenceTable="sales_order" referenceColumn="entity_id" onDelete="CASCADE"/>
+        <constraint xsi:type="foreign" referenceId="FALCONMEDIA_AGENTIC_SESSION_CLIENT_ID_FALCONMEDIA_AGENTIC_CLIENT_ENTITY_ID" table="falconmedia_agentic_session" column="client_id" referenceTable="falconmedia_agentic_client" referenceColumn="entity_id" onDelete="CASCADE"/>
+        <constraint xsi:type="foreign" referenceId="FALCONMEDIA_AGENTIC_SESSION_STORE_ID_STORE_STORE_ID" table="falconmedia_agentic_session" column="store_id" referenceTable="store" referenceColumn="store_id" onDelete="CASCADE"/>
+        <index referenceId="FALCONMEDIA_AGENTIC_SESSION_EXPIRES_AT" indexType="btree">
+            <column name="expires_at"/>
+        </index>
+        <index referenceId="FALCONMEDIA_AGENTIC_SESSION_CLIENT_ID" indexType="btree">
+            <column name="client_id"/>
+        </index>
+        <index referenceId="FALCONMEDIA_AGENTIC_SESSION_QUOTE_ID" indexType="btree">
+            <column name="quote_id"/>
+        </index>
+        <index referenceId="FALCONMEDIA_AGENTIC_SESSION_ORDER_ID" indexType="btree">
+            <column name="order_id"/>
+        </index>
+    </table>
+    <table name="falconmedia_agentic_idempotency" resource="default" engine="innodb" comment="Agentic checkout idempotency keys">
+        <column xsi:type="int" name="entity_id" unsigned="true" nullable="false" identity="true" comment="Entity ID"/>
+        <column xsi:type="int" name="client_id" unsigned="true" nullable="false" comment="API client ID"/>
+        <column xsi:type="varchar" name="scope_hash" nullable="false" length="64" comment="SHA-256 of client, path and key"/>
+        <column xsi:type="varchar" name="fingerprint" nullable="false" length="64" comment="SHA-256 of the canonical body"/>
+        <column xsi:type="varchar" name="state" nullable="false" length="16" default="in_flight" comment="in_flight or done"/>
+        <column xsi:type="smallint" name="response_status" unsigned="true" nullable="true" comment="Stored HTTP status"/>
+        <column xsi:type="mediumtext" name="response_body" nullable="true" comment="Stored response body"/>
+        <column xsi:type="text" name="response_headers" nullable="true" comment="Stored response headers as JSON"/>
+        <column xsi:type="timestamp" name="created_at" nullable="false" default="CURRENT_TIMESTAMP" on_update="false" comment="Created at"/>
+        <column xsi:type="timestamp" name="expires_at" nullable="false" default="CURRENT_TIMESTAMP" on_update="false" comment="Expires at"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="entity_id"/>
+        </constraint>
+        <constraint xsi:type="unique" referenceId="FALCONMEDIA_AGENTIC_IDEMPOTENCY_SCOPE_HASH">
+            <column name="scope_hash"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="FALCONMEDIA_AGENTIC_IDEMPOTENCY_CLIENT_ID_FALCONMEDIA_AGENTIC_CLIENT_ENTITY_ID" table="falconmedia_agentic_idempotency" column="client_id" referenceTable="falconmedia_agentic_client" referenceColumn="entity_id" onDelete="CASCADE"/>
+        <index referenceId="FALCONMEDIA_AGENTIC_IDEMPOTENCY_EXPIRES_AT" indexType="btree">
+            <column name="expires_at"/>
+        </index>
+    </table>
+    <table name="falconmedia_agentic_webhook_outbox" resource="default" engine="innodb" comment="Agentic checkout webhook outbox">
+        <column xsi:type="int" name="entity_id" unsigned="true" nullable="false" identity="true" comment="Entity ID"/>
+        <column xsi:type="smallint" name="store_id" unsigned="true" nullable="false" comment="Store ID"/>
+        <column xsi:type="int" name="order_id" unsigned="true" nullable="true" comment="Order ID"/>
+        <column xsi:type="varchar" name="event_type" nullable="false" length="32" comment="order_create or order_update"/>
+        <column xsi:type="text" name="payload" nullable="false" comment="JSON payload"/>
+        <column xsi:type="varchar" name="status" nullable="false" length="16" default="pending" comment="pending, sent or failed"/>
+        <column xsi:type="smallint" name="attempts" unsigned="true" nullable="false" default="0" comment="Delivery attempts"/>
+        <column xsi:type="timestamp" name="next_attempt_at" nullable="false" default="CURRENT_TIMESTAMP" on_update="false" comment="Next attempt at"/>
+        <column xsi:type="varchar" name="last_error" nullable="true" length="255" comment="Last delivery error"/>
+        <column xsi:type="timestamp" name="created_at" nullable="false" default="CURRENT_TIMESTAMP" on_update="false" comment="Created at"/>
+        <column xsi:type="timestamp" name="sent_at" nullable="true" comment="Sent at"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="entity_id"/>
+        </constraint>
+        <constraint xsi:type="foreign" referenceId="FALCONMEDIA_AGENTIC_WEBHOOK_OUTBOX_ORDER_ID_SALES_ORDER_ENTITY_ID" table="falconmedia_agentic_webhook_outbox" column="order_id" referenceTable="sales_order" referenceColumn="entity_id" onDelete="CASCADE"/>
+        <constraint xsi:type="foreign" referenceId="FALCONMEDIA_AGENTIC_WEBHOOK_OUTBOX_STORE_ID_STORE_STORE_ID" table="falconmedia_agentic_webhook_outbox" column="store_id" referenceTable="store" referenceColumn="store_id" onDelete="CASCADE"/>
+        <index referenceId="FALCONMEDIA_AGENTIC_WEBHOOK_OUTBOX_STATUS_NEXT_ATTEMPT_AT" indexType="btree">
+            <column name="status"/>
+            <column name="next_attempt_at"/>
+        </index>
+    </table>
+</schema>

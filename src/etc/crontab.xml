@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * @package FalconMedia_AgenticCheckout
+ * @author Henk Valk (henk@falconmedia.nl)
+ * Copyright (c) Falcon Media (www.falconmedia.nl)
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Cron:etc/crontab.xsd">
+    <group id="default">
+        <job name="falconmedia_agentic_dispatch_webhooks" instance="FalconMedia\AgenticCheckout\Cron\DispatchWebhooks" method="execute">
+            <schedule>* * * * *</schedule>
+        </job>
+        <job name="falconmedia_agentic_cancel_unpaid" instance="FalconMedia\AgenticCheckout\Cron\CancelUnpaidOrders" method="execute">
+            <schedule>*/15 * * * *</schedule>
+        </job>
+        <job name="falconmedia_agentic_cleanup" instance="FalconMedia\AgenticCheckout\Cron\Cleanup" method="execute">
+            <schedule>17 * * * *</schedule>
+        </job>
+    </group>
+</config>

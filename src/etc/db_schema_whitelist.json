@@ -1,0 +1,96 @@
+{
+    "falconmedia_agentic_client": {
+        "column": {
+            "entity_id": true,
+            "name": true,
+            "key_prefix": true,
+            "key_hash": true,
+            "signing_secret": true,
+            "is_active": true,
+            "created_at": true,
+            "revoked_at": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "FALCONMEDIA_AGENTIC_CLIENT_KEY_HASH": true
+        }
+    },
+    "falconmedia_agentic_session": {
+        "column": {
+            "entity_id": true,
+            "public_id": true,
+            "client_id": true,
+            "store_id": true,
+            "quote_id": true,
+            "order_id": true,
+            "state": true,
+            "buyer": true,
+            "fulfillment_details": true,
+            "created_at": true,
+            "updated_at": true,
+            "expires_at": true
+        },
+        "index": {
+            "FALCONMEDIA_AGENTIC_SESSION_EXPIRES_AT": true,
+            "FALCONMEDIA_AGENTIC_SESSION_CLIENT_ID": true,
+            "FALCONMEDIA_AGENTIC_SESSION_QUOTE_ID": true,
+            "FALCONMEDIA_AGENTIC_SESSION_ORDER_ID": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "FALCONMEDIA_AGENTIC_SESSION_PUBLIC_ID": true,
+            "FALCONMEDIA_AGENTIC_SESSION_QUOTE_ID_QUOTE_ENTITY_ID": true,
+            "FALCONMEDIA_AGENTIC_SESSION_ORDER_ID_SALES_ORDER_ENTITY_ID": true,
+            "FALCONMEDIA_AGENTIC_SESSION_CLIENT_ID_FALCONMEDIA_AGENTIC_CLIENT_ENTITY_ID": true,
+            "FALCONMEDIA_AGENTIC_SESSION_STORE_ID_STORE_STORE_ID": true,
+            "FK_10A4563D0E2068D40C8716FEAD2551E8": true
+        }
+    },
+    "falconmedia_agentic_idempotency": {
+        "column": {
+            "entity_id": true,
+            "client_id": true,
+            "scope_hash": true,
+            "fingerprint": true,
+            "state": true,
+            "response_status": true,
+            "response_body": true,
+            "created_at": true,
+            "expires_at": true,
+            "response_headers": true
+        },
+        "index": {
+            "FALCONMEDIA_AGENTIC_IDEMPOTENCY_EXPIRES_AT": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "FALCONMEDIA_AGENTIC_IDEMPOTENCY_SCOPE_HASH": true,
+            "FALCONMEDIA_AGENTIC_IDEMPOTENCY_CLIENT_ID_FALCONMEDIA_AGENTIC_CLIENT_ENTITY_ID": true,
+            "FK_84C4CB554B8DB825CC8263E111595370": true
+        }
+    },
+    "falconmedia_agentic_webhook_outbox": {
+        "column": {
+            "entity_id": true,
+            "store_id": true,
+            "order_id": true,
+            "event_type": true,
+            "payload": true,
+            "status": true,
+            "attempts": true,
+            "next_attempt_at": true,
+            "last_error": true,
+            "created_at": true,
+            "sent_at": true
+        },
+        "index": {
+            "FALCONMEDIA_AGENTIC_WEBHOOK_OUTBOX_STATUS_NEXT_ATTEMPT_AT": true
+        },
+        "constraint": {
+            "PRIMARY": true,
+            "FALCONMEDIA_AGENTIC_WEBHOOK_OUTBOX_ORDER_ID_SALES_ORDER_ENTITY_ID": true,
+            "FALCONMEDIA_AGENTIC_WEBHOOK_OUTBOX_STORE_ID_STORE_STORE_ID": true,
+            "FALCONMDA_AGENTIC_WEBHOOK_OUTBOX_ORDER_ID_SALES_ORDER_ENTT_ID": true
+        }
+    }
+}

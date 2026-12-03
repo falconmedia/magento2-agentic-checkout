@@ -1,0 +1,48 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * @package FalconMedia_AgenticCheckout
+ * @author Henk Valk (henk@falconmedia.nl)
+ * Copyright (c) Falcon Media (www.falconmedia.nl)
+ */
+-->
+<config xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:ObjectManager/etc/config.xsd">
+    <preference for="FalconMedia\AgenticCheckout\Api\SessionServiceInterface" type="FalconMedia\AgenticCheckout\Model\Session\SessionService"/>
+    <preference for="FalconMedia\AgenticCheckout\Api\RateLimiterInterface" type="FalconMedia\AgenticCheckout\Model\Security\CacheRateLimiter"/>
+    <type name="FalconMedia\AgenticCheckout\Model\Payment\HandlerPool">
+        <arguments>
+            <argument name="handlers" xsi:type="array">
+                <item name="hosted_payment" xsi:type="object">FalconMedia\AgenticCheckout\Model\Payment\HostedPaymentHandler</item>
+            </argument>
+        </arguments>
+    </type>
+    <type name="FalconMedia\AgenticCheckout\Model\Payment\PayUrlProviderPool">
+        <arguments>
+            <argument name="providers" xsi:type="array"/>
+        </arguments>
+    </type>
+    <type name="FalconMedia\AgenticCheckout\Console\Command\ClientCreateCommand">
+        <arguments>
+            <argument name="clients" xsi:type="object">FalconMedia\AgenticCheckout\Model\Client\ClientRepository\Proxy</argument>
+        </arguments>
+    </type>
+    <type name="FalconMedia\AgenticCheckout\Console\Command\ClientListCommand">
+        <arguments>
+            <argument name="clients" xsi:type="object">FalconMedia\AgenticCheckout\Model\Client\ClientRepository\Proxy</argument>
+        </arguments>
+    </type>
+    <type name="FalconMedia\AgenticCheckout\Console\Command\ClientRevokeCommand">
+        <arguments>
+            <argument name="clients" xsi:type="object">FalconMedia\AgenticCheckout\Model\Client\ClientRepository\Proxy</argument>
+        </arguments>
+    </type>
+    <type name="Magento\Framework\Console\CommandListInterface">
+        <arguments>
+            <argument name="commands" xsi:type="array">
+                <item name="falconmedia_agentic_client_create" xsi:type="object">FalconMedia\AgenticCheckout\Console\Command\ClientCreateCommand</item>
+                <item name="falconmedia_agentic_client_list" xsi:type="object">FalconMedia\AgenticCheckout\Console\Command\ClientListCommand</item>
+                <item name="falconmedia_agentic_client_revoke" xsi:type="object">FalconMedia\AgenticCheckout\Console\Command\ClientRevokeCommand</item>
+            </argument>
+        </arguments>
+    </type>
+</config>
