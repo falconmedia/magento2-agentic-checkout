@@ -14,7 +14,6 @@
                 <base_path>/acp/v1</base_path>
                 <discovery_enabled>0</discovery_enabled>
                 <session_ttl>60</session_ttl>
-                <signature_required>1</signature_required>
                 <signature_skew>300</signature_skew>
                 <rate_limit>120</rate_limit>
                 <guest_only>1</guest_only>
@@ -31,7 +30,7 @@
             </fulfillment>
             <limits>
                 <min_total>0</min_total>
-                <max_total>0</max_total>
+                <max_total>500</max_total>
                 <countries></countries>
                 <max_open_sessions>50</max_open_sessions>
             </limits>
@@ -44,7 +43,7 @@
             <payment>
                 <method_code></method_code>
                 <order_status>pending_payment</order_status>
-                <unpaid_lifetime_minutes>480</unpaid_lifetime_minutes>
+                <unpaid_lifetime_minutes>120</unpaid_lifetime_minutes>
             </payment>
             <webhook>
                 <url></url>

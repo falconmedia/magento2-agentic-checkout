@@ -159,6 +159,25 @@ class SessionRepository
     }
 
     /**
+     * Clears the stored buyer and fulfillment details of finished sessions after the retention period.
+     *
+     * @param int $retentionDays
+     * @return int
+     */
+    public function scrubPersonalData(int $retentionDays): int
+    {
+        return (int)$this->resource->getConnection()->update(
+            $this->resource->getTableName(self::TABLE),
+            ['buyer' => null, 'fulfillment_details' => null],
+            [
+                'state IN (?)' => [StatusMapper::STATE_COMPLETED, StatusMapper::STATE_CANCELED],
+                'updated_at < ?' => gmdate('Y-m-d H:i:s', time() - $retentionDays * 86400),
+                '(buyer IS NOT NULL OR fulfillment_details IS NOT NULL)',
+            ]
+        );
+    }
+
+    /**
      * Deletes one session row.
      *
      * @param int $id

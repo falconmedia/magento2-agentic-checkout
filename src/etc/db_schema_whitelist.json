@@ -92,5 +92,18 @@
             "FALCONMEDIA_AGENTIC_WEBHOOK_OUTBOX_STORE_ID_STORE_STORE_ID": true,
             "FALCONMDA_AGENTIC_WEBHOOK_OUTBOX_ORDER_ID_SALES_ORDER_ENTT_ID": true
         }
+    },
+    "falconmedia_agentic_throttle": {
+        "column": {
+            "throttle_key": true,
+            "hits": true,
+            "expires_at": true
+        },
+        "constraint": {
+            "PRIMARY": true
+        },
+        "index": {
+            "FALCONMEDIA_AGENTIC_THROTTLE_EXPIRES_AT": true
+        }
     }
 }

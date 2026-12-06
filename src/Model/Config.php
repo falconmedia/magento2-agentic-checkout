@@ -80,17 +80,6 @@ class Config
     }
 
     /**
-     * Is signature required.
-     *
-     * @param int $storeId
-     * @return bool
-     */
-    public function isSignatureRequired(int $storeId): bool
-    {
-        return $this->flag('general/signature_required', $storeId);
-    }
-
-    /**
      * Get signature skew seconds.
      *
      * @param int $storeId

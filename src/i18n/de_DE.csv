@@ -7,8 +7,6 @@
 "Serves /.well-known/acp.json for this store view.","Liefert /.well-known/acp.json für diese Store-Ansicht aus."
 "Session lifetime (minutes)","Lebensdauer einer Sitzung (Minuten)"
 "Open sessions older than this are removed by cron.","Offene Sitzungen, die älter sind, werden per Cron entfernt."
-"Require request signature","Signatur der Anfragen verlangen"
-"Rejects requests without a valid Signature and Timestamp header.","Weist Anfragen ohne gültigen Signature- und Timestamp-Header ab."
 "Allowed clock skew (seconds)","Zulässige Zeitabweichung (Sekunden)"
 "Maximum difference between the Timestamp header and the server time.","Maximale Differenz zwischen dem Timestamp-Header und der Serverzeit."
 "Requests per minute per client","Anfragen pro Minute und Client"
@@ -113,7 +111,7 @@
 "Completing checkout sessions is not available. A payment method with a pay URL provider is needed.","Der Abschluss von Checkout-Sitzungen ist nicht verfügbar. Es wird eine Zahlungsart mit einem Zahlungs-URL-Provider benötigt."
 "Log error messages","Fehlermeldungen protokollieren"
 "Maximum open sessions per client","Maximale Anzahl offener Sitzungen pro Client"
-"New sessions are refused above this number. Set 0 for no limit.","Neue Sitzungen werden oberhalb dieser Anzahl abgelehnt. 0 eingeben für kein Limit."
+"New sessions are refused above this number, which caps how much stock one client can tie up. Set 0 for no limit.","Neue Sitzungen werden über dieser Anzahl abgelehnt, damit ein Client nur begrenzt Bestand binden kann. 0 bedeutet kein Limit."
 "Only payment methods with a pay URL provider are listed. Completing a session is disabled until one is selected or another payment handler is installed.","Es werden nur Zahlungsarten mit einem Zahlungs-URL-Provider angezeigt. Der Abschluss einer Sitzung ist deaktiviert, bis eine gewählt oder ein anderer Zahlungs-Handler installiert ist."
 "The API is only available over HTTPS.","Die API ist nur über HTTPS verfügbar."
 "The item is out of stock.","Der Artikel ist nicht auf Lager."
@@ -121,7 +119,6 @@
 "When off, products with visibility ""Not Visible Individually"" are rejected.","Wenn ausgeschaltet, werden Produkte mit der Sichtbarkeit ""Einzeln nicht sichtbar"" abgelehnt."
 "Yes: every order is placed as a guest order, even when the buyer email belongs to a customer account. No: a buyer email that belongs to a customer account is asked to sign in on the store.","Ja: Jede Bestellung wird als Gastbestellung aufgegeben, auch wenn die E-Mail-Adresse des Käufers zu einem Kundenkonto gehört. Nein: Bei der E-Mail-Adresse eines Kundenkontos wird der Käufer aufgefordert, sich im Shop anzumelden."
 A valid state or region is required for this country.,Für dieses Land ist ein gültiges Bundesland oder eine gültige Region erforderlich.
-The order could not be placed: %1,Die Bestellung konnte nicht aufgegeben werden: %1
 The Idempotency-Key header is required on all POST requests.,Der Header Idempotency-Key ist bei allen POST-Anfragen erforderlich.
 No shipping method is available for this address.,Für diese Adresse ist keine Versandart verfügbar.
 Cancel unpaid orders after (minutes),Unbezahlte Bestellungen stornieren nach (Minuten)

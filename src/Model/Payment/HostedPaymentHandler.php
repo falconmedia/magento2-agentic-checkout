@@ -115,7 +115,7 @@ class HostedPaymentHandler implements PaymentHandlerInterface
                 422,
                 ApiException::TYPE_PROCESSING_ERROR,
                 'order_placement_failed',
-                __('The order could not be placed: %1', $exception->getMessage())->render(),
+                __('The order could not be placed.')->render(),
                 '$.payment_data.handler_id'
             );
         }

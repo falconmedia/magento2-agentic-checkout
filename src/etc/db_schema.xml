@@ -103,4 +103,15 @@
             <column name="next_attempt_at"/>
         </index>
     </table>
+    <table name="falconmedia_agentic_throttle" resource="default" engine="innodb" comment="Agentic checkout rate limit and replay counters">
+        <column xsi:type="varchar" name="throttle_key" nullable="false" length="80" comment="Counter key"/>
+        <column xsi:type="int" name="hits" unsigned="true" nullable="false" default="0" comment="Hits in the window"/>
+        <column xsi:type="int" name="expires_at" unsigned="true" nullable="false" comment="Window end as Unix time"/>
+        <constraint xsi:type="primary" referenceId="PRIMARY">
+            <column name="throttle_key"/>
+        </constraint>
+        <index referenceId="FALCONMEDIA_AGENTIC_THROTTLE_EXPIRES_AT" indexType="btree">
+            <column name="expires_at"/>
+        </index>
+    </table>
 </schema>

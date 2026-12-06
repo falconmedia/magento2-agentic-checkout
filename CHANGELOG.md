@@ -1,11 +1,16 @@
 # Changelog
 
-## Unreleased
+## 0.2.0 - 2026-12-06
 
-- Cron job that cancels unpaid agent orders after a configurable lifetime.
+- Security: `max_total` now defaults to 500 (was 0, no limit); raise or set 0 per store.
+- Security (breaking): the request signature is always required; the "Require request signature" setting is removed. Clients that do not sign get 401 `signature_required`. The unused `general/signature_required` row in `core_config_data` can be deleted.
+- Security: rate limit and signature replay counters are stored in the database (atomic, shared by all nodes, not reset by a cache flush). New table `falconmedia_agentic_throttle`; run `setup:upgrade`.
+- Security: buyer and fulfillment details of completed and canceled sessions are cleared after 30 days.
+- Security: placement failures no longer return the internal exception message.
+- Cron job that cancels unpaid agent orders after a configurable lifetime (default 120 minutes).
 - ACP requests no longer start a frontend session or set session and private content cookies.
 - Idempotent replays return the stored response headers; response bodies tolerate invalid UTF-8.
-- Pay URL provider failures fall back to the store home page; placement failures return the reason on `$.payment_data.handler_id`.
+- Pay URL provider failures fall back to the store home page; placement failures return `order_placement_failed` on `$.payment_data.handler_id`.
 - Hosted payment handler checks that the payment method is active.
 - Fulfillment option amounts are net and match the totals; missing shipping methods and unknown regions return field errors.
 - Webhook payloads drop the pay URL once delivered or abandoned.

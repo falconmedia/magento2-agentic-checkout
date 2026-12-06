@@ -34,11 +34,6 @@
                     <comment>Open sessions older than this are removed by cron.</comment>
                     <validate>validate-digits validate-greater-than-zero</validate>
                 </field>
-                <field id="signature_required" translate="label comment" type="select" sortOrder="50" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
-                    <label>Require request signature</label>
-                    <comment>Rejects requests without a valid Signature and Timestamp header.</comment>
-                    <source_model>Magento\Config\Model\Config\Source\Yesno</source_model>
-                </field>
                 <field id="signature_skew" translate="label comment" type="text" sortOrder="60" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
                     <label>Allowed clock skew (seconds)</label>
                     <comment>Maximum difference between the Timestamp header and the server time.</comment>
@@ -110,7 +105,7 @@
                 </field>
                 <field id="max_open_sessions" translate="label comment" type="text" sortOrder="40" showInDefault="1" showInWebsite="1" showInStore="1" canRestore="1">
                     <label>Maximum open sessions per client</label>
-                    <comment>New sessions are refused above this number. Set 0 for no limit.</comment>
+                    <comment>New sessions are refused above this number, which caps how much stock one client can tie up. Set 0 for no limit.</comment>
                     <validate>validate-digits validate-zero-or-greater</validate>
                 </field>
             </group>

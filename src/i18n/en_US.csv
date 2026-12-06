@@ -7,8 +7,6 @@
 "Serves /.well-known/acp.json for this store view.","Serves /.well-known/acp.json for this store view."
 "Session lifetime (minutes)","Session lifetime (minutes)"
 "Open sessions older than this are removed by cron.","Open sessions older than this are removed by cron."
-"Require request signature","Require request signature"
-"Rejects requests without a valid Signature and Timestamp header.","Rejects requests without a valid Signature and Timestamp header."
 "Allowed clock skew (seconds)","Allowed clock skew (seconds)"
 "Maximum difference between the Timestamp header and the server time.","Maximum difference between the Timestamp header and the server time."
 "Requests per minute per client","Requests per minute per client"
@@ -113,7 +111,7 @@
 "Completing checkout sessions is not available. A payment method with a pay URL provider is needed.","Completing checkout sessions is not available. A payment method with a pay URL provider is needed."
 "Log error messages","Log error messages"
 "Maximum open sessions per client","Maximum open sessions per client"
-"New sessions are refused above this number. Set 0 for no limit.","New sessions are refused above this number. Set 0 for no limit."
+"New sessions are refused above this number, which caps how much stock one client can tie up. Set 0 for no limit.","New sessions are refused above this number, which caps how much stock one client can tie up. Set 0 for no limit."
 "Only payment methods with a pay URL provider are listed. Completing a session is disabled until one is selected or another payment handler is installed.","Only payment methods with a pay URL provider are listed. Completing a session is disabled until one is selected or another payment handler is installed."
 "The API is only available over HTTPS.","The API is only available over HTTPS."
 "The item is out of stock.","The item is out of stock."
@@ -121,7 +119,6 @@
 "When off, products with visibility ""Not Visible Individually"" are rejected.","When off, products with visibility ""Not Visible Individually"" are rejected."
 "Yes: every order is placed as a guest order, even when the buyer email belongs to a customer account. No: a buyer email that belongs to a customer account is asked to sign in on the store.","Yes: every order is placed as a guest order, even when the buyer email belongs to a customer account. No: a buyer email that belongs to a customer account is asked to sign in on the store."
 A valid state or region is required for this country.,A valid state or region is required for this country.
-The order could not be placed: %1,The order could not be placed: %1
 The Idempotency-Key header is required on all POST requests.,The Idempotency-Key header is required on all POST requests.
 No shipping method is available for this address.,No shipping method is available for this address.
 Cancel unpaid orders after (minutes),Cancel unpaid orders after (minutes)

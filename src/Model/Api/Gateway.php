@@ -190,9 +190,6 @@ class Gateway
     private function checkSignature(ApiRequest $request, int $clientId, string $secret): void
     {
         $signature = $request->header('Signature');
-        if ($signature === '' && !$this->config->isSignatureRequired($request->storeId)) {
-            return;
-        }
         $result = $this->signatureVerifier->verify(
             $secret,
             $signature,
@@ -203,7 +200,7 @@ class Gateway
         );
         if ($result === SignatureVerifier::OK) {
             $skew = $this->config->getSignatureSkewSeconds($request->storeId);
-            if (!$this->replayGuard->register($clientId, $signature, 2 * $skew)) {
+            if (!$this->replayGuard->register($clientId, $signature, 2 * $skew + 1)) {
                 throw new ApiException(
                     401,
                     ApiException::TYPE_INVALID_REQUEST,

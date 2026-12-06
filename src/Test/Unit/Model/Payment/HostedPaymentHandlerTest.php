@@ -55,7 +55,7 @@ class HostedPaymentHandlerTest extends TestCase
         ];
     }
 
-    public function testPlacementFailureReturnsTheRealReasonOnTheHandlerParam(): void
+    public function testPlacementFailureDoesNotExposeTheInternalReason(): void
     {
         $config = $this->createMock(Config::class);
         $config->method('getPaymentMethodCode')->willReturn('mollie_methods_ideal');
@@ -73,7 +73,7 @@ class HostedPaymentHandlerTest extends TestCase
         } catch (ApiException $exception) {
             $body = $exception->toBody();
             $this->assertSame('$.payment_data.handler_id', $body['param']);
-            $this->assertStringContainsString('The requested Payment Method is not available.', $body['message']);
+            $this->assertSame('The order could not be placed.', $body['message']);
         }
     }
 

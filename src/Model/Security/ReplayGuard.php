@@ -10,8 +10,6 @@ declare(strict_types=1);
 
 namespace FalconMedia\AgenticCheckout\Model\Security;
 
-use Magento\Framework\App\CacheInterface;
-
 /**
  * Remembers accepted signatures for a short window so a captured request cannot be sent again.
  */
@@ -20,9 +18,9 @@ class ReplayGuard
     /**
      * Initializes dependencies.
      *
-     * @param CacheInterface $cache
+     * @param ThrottleStore $store
      */
-    public function __construct(private readonly CacheInterface $cache)
+    public function __construct(private readonly ThrottleStore $store)
     {
     }
 
@@ -36,12 +34,8 @@ class ReplayGuard
      */
     public function register(int $clientId, string $signature, int $windowSeconds): bool
     {
-        $key = 'fm_acp_sig_' . hash('sha256', $clientId . '|' . $signature);
-        if ($this->cache->load($key) !== false) {
-            return false;
-        }
-        $this->cache->save('1', $key, [], max(1, $windowSeconds));
+        $key = 'sig_' . hash('sha256', $clientId . '|' . $signature);
 
-        return true;
+        return $this->store->hit($key, max(1, $windowSeconds))['hits'] === 1;
     }
 }

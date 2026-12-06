@@ -2,7 +2,7 @@
     "name": "falconmedia/magento2-agentic-checkout",
     "description": "OpenAI Agentic Commerce Protocol (ACP) agentic checkout merchant API for Magento 2 and Mage-OS",
     "type": "magento2-module",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "license": "MIT",
     "keywords": [
         "magento2",

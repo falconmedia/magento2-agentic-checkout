@@ -7,8 +7,6 @@
 "Serves /.well-known/acp.json for this store view.","Levert /.well-known/acp.json voor deze winkelweergave."
 "Session lifetime (minutes)","Levensduur van een sessie (minuten)"
 "Open sessions older than this are removed by cron.","Openstaande sessies die ouder zijn worden door cron verwijderd."
-"Require request signature","Handtekening op verzoeken verplicht stellen"
-"Rejects requests without a valid Signature and Timestamp header.","Weigert verzoeken zonder geldige Signature- en Timestamp-header."
 "Allowed clock skew (seconds)","Toegestaan tijdsverschil (seconden)"
 "Maximum difference between the Timestamp header and the server time.","Maximaal verschil tussen de Timestamp-header en de servertijd."
 "Requests per minute per client","Verzoeken per minuut per client"
@@ -113,7 +111,7 @@
 "Completing checkout sessions is not available. A payment method with a pay URL provider is needed.","Afronden van checkoutsessies is niet beschikbaar. Er is een betaalmethode met een betaal-URL-provider nodig."
 "Log error messages","Foutmeldingen loggen"
 "Maximum open sessions per client","Maximaal aantal open sessies per client"
-"New sessions are refused above this number. Set 0 for no limit.","Nieuwe sessies worden boven dit aantal geweigerd. Vul 0 in voor geen limiet."
+"New sessions are refused above this number, which caps how much stock one client can tie up. Set 0 for no limit.","Nieuwe sessies worden geweigerd boven dit aantal, zodat een client beperkt voorraad kan vasthouden. Zet op 0 voor geen limiet."
 "Only payment methods with a pay URL provider are listed. Completing a session is disabled until one is selected or another payment handler is installed.","Alleen betaalmethoden met een betaal-URL-provider worden getoond. Afronden van een sessie is uitgeschakeld totdat er een is gekozen of een andere betaalhandler is geinstalleerd."
 "The API is only available over HTTPS.","De API is alleen beschikbaar via HTTPS."
 "The item is out of stock.","Het artikel is niet op voorraad."
@@ -121,7 +119,6 @@
 "When off, products with visibility ""Not Visible Individually"" are rejected.","Indien uit, worden producten met zichtbaarheid ""Niet individueel zichtbaar"" geweigerd."
 "Yes: every order is placed as a guest order, even when the buyer email belongs to a customer account. No: a buyer email that belongs to a customer account is asked to sign in on the store.","Ja: elke order wordt als gastorder geplaatst, ook als het e-mailadres van de koper bij een klantaccount hoort. Nee: bij een e-mailadres van een klantaccount wordt de koper gevraagd in te loggen in de winkel."
 A valid state or region is required for this country.,Voor dit land is een geldige staat of regio verplicht.
-The order could not be placed: %1,De order kon niet worden geplaatst: %1
 The Idempotency-Key header is required on all POST requests.,De header Idempotency-Key is verplicht bij alle POST-verzoeken.
 No shipping method is available for this address.,Er is geen verzendmethode beschikbaar voor dit adres.
 Cancel unpaid orders after (minutes),Annuleer onbetaalde orders na (minuten)

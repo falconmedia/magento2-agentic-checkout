@@ -21,7 +21,7 @@ Stores > Configuration > Sales > Agentic Checkout, per store view. The module is
 
 | Group | Field | Default |
 | --- | --- | --- |
-| General | Enable, base path, discovery document, session lifetime, signature required, clock skew, rate limit, guest orders only, log error messages | off, `/acp/v1`, off, 60 minutes, on, 300 s, 120, on, off |
+| General | Enable, base path, discovery document, session lifetime, clock skew, rate limit, guest orders only, log error messages | off, `/acp/v1`, off, 60 minutes, 300 s, 120, on, off |
 | Catalog | Allowed product types, backorders, virtual and downloadable products, products not visible in the catalog | `simple`, off, off, off |
 | Fulfillment | Allowed shipping methods | all methods with a rate |
 | Order limits | Minimum and maximum total, allowed countries, maximum open sessions per client | none, none, all, 50 |
@@ -109,7 +109,7 @@ The interface has `getId()`, `isAvailable()`, `describe()` and `placeOrder(CartI
 
 ## Unpaid orders
 
-A cron job (`falconmedia_agentic_cancel_unpaid`, every 15 minutes) cancels orders of checkout sessions that are still unpaid (state `new` or `pending_payment`, nothing invoiced) after the lifetime in `Payment > Cancel unpaid orders after (minutes)` (default 480, 0 disables). Orders are canceled one by one through the order management API, so every cancel fires the usual events and updates `updated_at`. Bank transfer and payment methods whose due date is at or below the lifetime are skipped. Magento core `sales_clean_orders` does not cancel agent orders in other states, so this job is the only cleanup for them; keep Magento cron running.
+A cron job (`falconmedia_agentic_cancel_unpaid`, every 15 minutes) cancels orders of checkout sessions that are still unpaid (state `new` or `pending_payment`, nothing invoiced) after the lifetime in `Payment > Cancel unpaid orders after (minutes)` (default 120, 0 disables; unpaid orders hold stock until then). Orders are canceled one by one through the order management API, so every cancel fires the usual events and updates `updated_at`. Bank transfer and payment methods whose due date is at or below the lifetime are skipped. Magento core `sales_clean_orders` does not cancel agent orders in other states, so this job is the only cleanup for them; keep Magento cron running.
 
 ## ACP requests and sessions
 
@@ -122,7 +122,10 @@ ACP and discovery requests do not start a frontend session and do not set a `PHP
 - All request fields are whitelisted and validated. Unknown fields are rejected. Messages are plain text.
 - The webhook URL must be https, without credentials, and must resolve to public addresses. Delivery pins the connection to the checked address and does not follow redirects.
 - The API answers 403 `https_required` on plain HTTP, before authentication.
-- Signatures are single use inside twice the clock skew (cache based, not atomic across nodes).
+- Signatures are always required and single use inside twice the clock skew (database counter, atomic across nodes).
+- The rate limit counts per client and, for failed authentication, per remote address. Behind a proxy or CDN configure the Magento trusted proxy headers, or the remote address is the proxy.
+- Buyer and fulfillment details of completed and canceled sessions are cleared after 30 days.
+- `max_total` defaults to 500 in the store currency; raise it for stores with higher baskets, or set 0 for no limit.
 - Webhook targets are checked against an explicit denylist (private, loopback, link-local, carrier-grade NAT, benchmarking, documentation, multicast, reserved, NAT64, 6to4, unique local), including IPv4 addresses embedded in IPv6. Delivery ignores proxy settings.
 - Error handling logs the exception class, code and request id; the message is only logged when "Log error messages" is on.
 - At most the configured number of sessions can be open per client; the next one returns 429.
