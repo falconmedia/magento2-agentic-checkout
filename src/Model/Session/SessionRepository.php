@@ -11,6 +11,7 @@ declare(strict_types=1);
 namespace FalconMedia\AgenticCheckout\Model\Session;
 
 use Magento\Framework\App\ResourceConnection;
+use Magento\Framework\DB\Select;
 
 /**
  * Reads and writes the falconmedia_agentic_session table. Native quote and order rows are never touched here.
@@ -18,6 +19,7 @@ use Magento\Framework\App\ResourceConnection;
 class SessionRepository
 {
     private const TABLE = 'falconmedia_agentic_session';
+    private const LOOKUP_BATCH = 1000;
 
     /**
      * Initializes dependencies.
@@ -77,6 +79,44 @@ class SessionRepository
         $row = $connection->fetchRow($select);
 
         return $row ?: null;
+    }
+
+    /**
+     * Selects the ids of orders placed through a checkout session, for use as a subquery.
+     *
+     * @param int[]|null $clientIds null for every client
+     * @return Select
+     */
+    public function selectOrderIds(?array $clientIds = null): Select
+    {
+        $select = $this->resource->getConnection()->select()
+            ->from($this->resource->getTableName(self::TABLE), ['order_id'])
+            ->where('order_id IS NOT NULL');
+        if ($clientIds !== null) {
+            $select->where('client_id IN (?)', $clientIds ?: [0]);
+        }
+
+        return $select;
+    }
+
+    /**
+     * Returns the client id per order id; orders without a checkout session are left out.
+     *
+     * @param int[] $orderIds
+     * @return array<int, string>
+     */
+    public function getClientIdsByOrderIds(array $orderIds): array
+    {
+        $connection = $this->resource->getConnection();
+        $clientIds = [];
+        foreach (array_chunk($orderIds, self::LOOKUP_BATCH) as $batch) {
+            $select = $connection->select()
+                ->from($this->resource->getTableName(self::TABLE), ['order_id', 'client_id'])
+                ->where('order_id IN (?)', $batch);
+            $clientIds += $connection->fetchPairs($select);
+        }
+
+        return $clientIds;
     }
 
     /**

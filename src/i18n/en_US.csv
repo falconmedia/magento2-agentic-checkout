@@ -123,3 +123,7 @@ The Idempotency-Key header is required on all POST requests.,The Idempotency-Key
 No shipping method is available for this address.,No shipping method is available for this address.
 Cancel unpaid orders after (minutes),Cancel unpaid orders after (minutes)
 "Orders placed through a checkout session and still unpaid after this time are canceled. 0 disables the cancellation. Payment methods with a due date at or below this lifetime, and bank transfer, are left to the payment provider.","Orders placed through a checkout session and still unpaid after this time are canceled. 0 disables the cancellation. Payment methods with a due date at or below this lifetime, and bank transfer, are left to the payment provider."
+All agentic orders,All agentic orders
+API client,API client
+Checkout session,Checkout session
+revoked,revoked

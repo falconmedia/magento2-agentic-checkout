@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.0 - 2026-12-28
+
+- Admin order grid: column and filter "Agentic Checkout" with the API client that placed the order, also in the CSV and XML export.
+- Admin order page: section with the API client and the checkout session id.
+- Both read the package's own tables only; no native Magento table is changed or written to.
+- README with screenshots of the admin.
+
 ## 0.2.0 - 2026-12-06
 
 - Security: `max_total` now defaults to 500 (was 0, no limit); raise or set 0 per store.

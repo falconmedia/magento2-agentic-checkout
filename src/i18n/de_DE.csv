@@ -123,3 +123,7 @@ The Idempotency-Key header is required on all POST requests.,Der Header Idempote
 No shipping method is available for this address.,Für diese Adresse ist keine Versandart verfügbar.
 Cancel unpaid orders after (minutes),Unbezahlte Bestellungen stornieren nach (Minuten)
 "Orders placed through a checkout session and still unpaid after this time are canceled. 0 disables the cancellation. Payment methods with a due date at or below this lifetime, and bank transfer, are left to the payment provider.","Bestellungen aus einer Checkout-Sitzung, die nach dieser Zeit noch unbezahlt sind, werden storniert. 0 deaktiviert die Stornierung. Zahlungsarten mit einer Fälligkeit bis zu dieser Dauer sowie Banküberweisung bleiben beim Zahlungsanbieter."
+All agentic orders,Alle Agentic-Bestellungen
+API client,API-Client
+Checkout session,Checkout-Sitzung
+revoked,widerrufen

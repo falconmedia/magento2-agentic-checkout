@@ -79,6 +79,26 @@ class ClientRepository
     }
 
     /**
+     * Find by id.
+     *
+     * @param int $id
+     * @return array<string, mixed>|null client without any secret material
+     */
+    public function findById(int $id): ?array
+    {
+        $connection = $this->resource->getConnection();
+        $select = $connection->select()
+            ->from(
+                $this->resource->getTableName(self::TABLE),
+                ['entity_id', 'name', 'key_prefix', 'is_active', 'created_at', 'revoked_at']
+            )
+            ->where('entity_id = ?', $id);
+        $row = $connection->fetchRow($select);
+
+        return $row ?: null;
+    }
+
+    /**
      * Revoke.
      *
      * @param int $id
