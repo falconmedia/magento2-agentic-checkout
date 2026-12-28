@@ -14,6 +14,11 @@ Lets AI assistants place orders in your Magento 2 or Mage-OS store. The assistan
 
 Technically this is the merchant side of the OpenAI Agentic Commerce Protocol (ACP) Agentic Checkout API, spec version `2026-01-16`. Requires PHP 8.2 or higher.
 
+## Supported payment providers
+
+- [Mollie](https://github.com/falconmedia/magento2-agentic-checkout-mollie): `composer require falconmedia/magento2-agentic-checkout-mollie`
+- [MultiSafepay](https://github.com/falconmedia/magento2-agentic-checkout-multisafepay): `composer require falconmedia/magento2-agentic-checkout-multisafepay`
+
 ## How it works
 
 1. The assistant opens a checkout session with the products the buyer wants. Magento creates a real quote and answers with prices, stock and totals.
@@ -42,7 +47,7 @@ Cron must run: it sends webhooks, cancels unpaid orders and removes expired sess
 
 ## Set up in five steps
 
-1. Install a payment add-on, for [Mollie](https://github.com/falconmedia/magento2-agentic-checkout-mollie) or [MultiSafepay](https://github.com/falconmedia/magento2-agentic-checkout-multisafepay). Without one an assistant can fill a checkout but not complete it. Check which version of this module the add-on supports.
+1. Install the module of your [payment provider](#supported-payment-providers). Without one an assistant can fill a checkout but not complete it.
 2. Go to Stores > Configuration > Sales > Agentic Checkout and choose the method under [Hosted payment](#hosted-payment).
 3. Fill in the three [legal links](#legal-links).
 4. Create an [API client](#api-clients) for each AI provider and give the key and secret to that provider.
@@ -206,7 +211,7 @@ A payment integration supplies the pay page per payment method by implementing `
 
 The method must also be active for the store. A provider that throws is logged and the order permalink falls back to the store home page, so an order save never fails on it. A placement failure (for example a method that is not available for the address) returns a 422 `processing_error` with param `$.payment_data.handler_id` and the reason.
 
-Only registered methods are offered in the admin. No provider is shipped, so a fresh install cannot complete sessions. Separate packages add one for [Mollie](https://github.com/falconmedia/magento2-agentic-checkout-mollie) and [MultiSafepay](https://github.com/falconmedia/magento2-agentic-checkout-multisafepay); check which version of this module they support.
+Only registered methods are offered in the admin. No provider is shipped, so a fresh install cannot complete sessions. See [Supported payment providers](#supported-payment-providers) for the packages that add one.
 
 Add-on packages register a handler that implements `FalconMedia\AgenticCheckout\Api\PaymentHandlerInterface`:
 
