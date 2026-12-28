@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * @package FalconMedia_AgenticCheckout
+ * @author Henk Valk (henk@falconmedia.nl)
+ * Copyright (c) Falcon Media (www.falconmedia.nl)
+ */
+-->
+<listing xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:module:Magento_Ui:etc/ui_configuration.xsd">
+    <columns name="sales_order_columns">
+        <column name="falconmedia_agentic_client_id" component="Magento_Ui/js/grid/columns/select">
+            <settings>
+                <filter>select</filter>
+                <options class="FalconMedia\AgenticCheckout\Ui\Component\Listing\Column\AgenticClient\Options"/>
+                <dataType>select</dataType>
+                <sortable>false</sortable>
+                <label translate="true">Agentic Checkout</label>
+            </settings>
+        </column>
+    </columns>
+</listing>

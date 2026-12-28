@@ -41,6 +41,21 @@ bin/magento falconmedia:agentic:client:revoke 1
 
 The API key and signing secret are shown once. Only a SHA-256 hash of the API key is stored. The signing secret is stored encrypted with the Magento crypt key, because the HMAC check needs the original value.
 
+## Recognizing agentic orders
+
+Sales > Orders has a column "Agentic Checkout" with the name of the API client that placed the order; it is empty for every other order. The filter with the same name shows all agentic orders or the orders of one client. The column and the filter also apply to the CSV and XML export and to mass actions. The order page shows a section with the API client and the checkout session id.
+
+To see which AI provider placed an order, create one API client per provider and use the provider as its name:
+
+```bash
+bin/magento falconmedia:agentic:client:create "ChatGPT"
+bin/magento falconmedia:agentic:client:create "Gemini"
+```
+
+The name belongs to the API key and signing secret the request was authenticated with. Do not share one client between providers. Revoked clients keep their name on existing orders and stay in the filter.
+
+Everything is read from the tables of this package. Nothing is added to or written in the `sales_*` tables, and orders placed before this feature are recognized too. The column is not sortable, because sorting would need a join on the order grid.
+
 ## Requests
 
 Base path default: `/acp/v1`. Every request needs `Authorization: Bearer <api key>`, `API-Version: 2026-01-16`, `Content-Type: application/json` and, for POST, an `Idempotency-Key`.
@@ -69,6 +84,7 @@ Errors use the flat ACP shape `{type, code, message, param}`. Amounts are intege
 | Pickup and local delivery | Not implemented |
 | B2B and customer group pricing | Not implemented |
 | Multiple currencies per session | Not implemented, amounts are in the base currency |
+| Agentic orders in the admin order grid and on the order page | Implemented |
 | Admin grid for sessions and clients | Not implemented, CLI only |
 
 Spec choices where the RFC text and the OpenAPI file differ: the session exposes `payment.handlers` and the payment provider block, selected fulfillment options are returned nested and accepted nested or flat, and discount amounts are positive.

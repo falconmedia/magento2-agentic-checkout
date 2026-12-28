@@ -123,3 +123,7 @@ The Idempotency-Key header is required on all POST requests.,De header Idempoten
 No shipping method is available for this address.,Er is geen verzendmethode beschikbaar voor dit adres.
 Cancel unpaid orders after (minutes),Annuleer onbetaalde orders na (minuten)
 "Orders placed through a checkout session and still unpaid after this time are canceled. 0 disables the cancellation. Payment methods with a due date at or below this lifetime, and bank transfer, are left to the payment provider.","Orders die via een checkoutsessie zijn geplaatst en na deze tijd nog onbetaald zijn, worden geannuleerd. 0 schakelt annuleren uit. Betaalmethoden met een vervaldatum op of onder deze levensduur, en bankoverschrijving, blijven aan de betaalprovider."
+All agentic orders,Alle agentic orders
+API client,API-client
+Checkout session,Checkoutsessie
+revoked,ingetrokken

@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<!--
+/**
+ * @package FalconMedia_AgenticCheckout
+ * @author Henk Valk (henk@falconmedia.nl)
+ * Copyright (c) Falcon Media (www.falconmedia.nl)
+ */
+-->
+<page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
+    <body>
+        <referenceContainer name="order_additional_info">
+            <block class="Magento\Backend\Block\Template" name="falconmedia_agentic_checkout_order" template="FalconMedia_AgenticCheckout::order/view/agentic_checkout.phtml">
+                <arguments>
+                    <argument name="view_model" xsi:type="object">FalconMedia\AgenticCheckout\ViewModel\Adminhtml\OrderAgenticCheckout</argument>
+                </arguments>
+            </block>
+        </referenceContainer>
+    </body>
+</page>
