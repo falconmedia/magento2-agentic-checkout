@@ -1,15 +1,33 @@
 # FalconMedia_AgenticCheckout
 
-Merchant side of the OpenAI Agentic Commerce Protocol (ACP) Agentic Checkout API for Magento 2 and Mage-OS. An agent creates a checkout session, updates it with items, buyer and fulfillment choices, and completes it. This package keeps the session on a real Magento quote and places a real Magento order.
+Lets AI assistants place orders in your Magento 2 or Mage-OS store. The assistant opens a checkout, passes on the address and delivery choice, and completes it. Magento receives a normal order and the buyer gets a link to pay.
+
+**[Read the documentation on docs.falconmedia.nl](https://docs.falconmedia.nl/modules/magento2-agentic-checkout/)**
 
 ![Order overview in the Magento admin with the Agentic Checkout column](docs/images/order-grid.png)
 
-- AI agents can place real orders in your store, through the normal Magento cart and order services.
-- The order overview and the order page show which API client, and so which AI provider, placed an order.
-- Signed requests, idempotency, rate limits and order limits are built in. The module is off by default.
-- Own tables only: no native Magento table is altered.
+- Your store stays in charge of products, prices, stock, shipping and payment.
+- Orders go through the normal Magento cart and order services.
+- The order overview shows which AI provider placed an order.
+- Requests are signed and limited per client. The module is off by default.
+- Native Magento tables are not altered.
 
-Implements ACP spec version `2026-01-16`. Requires PHP 8.2 or higher.
+Technically this is the merchant side of the OpenAI Agentic Commerce Protocol (ACP) Agentic Checkout API, spec version `2026-01-16`. Requires PHP 8.2 or higher.
+
+## How it works
+
+1. The assistant opens a checkout session with the products the buyer wants. Magento creates a real quote and answers with prices, stock and totals.
+2. The assistant adds the buyer, the address and the shipping choice. Magento recalculates the totals.
+3. The assistant completes the session. Magento places the order and returns a payment link.
+4. The buyer opens the link and pays with your payment provider.
+5. You process the order as usual. Webhooks can keep the AI platform informed of the order status.
+
+The buyer pays on the page of your payment provider, here iDEAL through Mollie:
+
+<p>
+  <img src="docs/images/payment-ideal-desktop.jpg" alt="Hosted iDEAL payment page on desktop" width="72%">
+  <img src="docs/images/payment-ideal-mobile.jpg" alt="Hosted iDEAL payment page on a phone" width="21%">
+</p>
 
 ## Install
 
@@ -20,35 +38,106 @@ bin/magento setup:upgrade
 bin/magento cache:flush
 ```
 
-Cron must run: it sends webhooks and removes expired sessions (hourly, in batches) and idempotency keys.
+Cron must run: it sends webhooks, cancels unpaid orders and removes expired sessions (hourly, in batches) and idempotency keys.
 
-## Configure
+## Set up in five steps
 
-Stores > Configuration > Sales > Agentic Checkout, per store view. The module is off by default.
+1. Install a payment add-on, for [Mollie](https://github.com/falconmedia/magento2-agentic-checkout-mollie) or [MultiSafepay](https://github.com/falconmedia/magento2-agentic-checkout-multisafepay). Without one an assistant can fill a checkout but not complete it. Check which version of this module the add-on supports.
+2. Go to Stores > Configuration > Sales > Agentic Checkout and choose the method under [Hosted payment](#hosted-payment).
+3. Fill in the three [legal links](#legal-links).
+4. Create an [API client](#api-clients) for each AI provider and give the key and secret to that provider.
+5. Set "Enable agentic checkout API" to Yes.
 
-![Agentic Checkout configuration in the Magento admin](docs/images/configuration.png)
+## Settings
 
-| Group | Field | Default |
+Stores > Configuration > Sales > Agentic Checkout. Every setting can differ per store view. Access is controlled by the ACL resource `FalconMedia_AgenticCheckout::config`.
+
+### General
+
+![General settings of Agentic Checkout in the Magento admin](docs/images/configuration.png)
+
+| Setting | Default | What it does |
 | --- | --- | --- |
-| General | Enable, base path, discovery document, session lifetime, clock skew, rate limit, guest orders only, log error messages | off, `/acp/v1`, off, 60 minutes, 300 s, 120, on, off |
-| Catalog | Allowed product types, backorders, virtual and downloadable products, products not visible in the catalog | `simple`, off, off, off |
-| Fulfillment | Allowed shipping methods | all methods with a rate |
-| Order limits | Minimum and maximum total, allowed countries, maximum open sessions per client | none, none, all, 50 |
-| Legal links | Require links, terms, privacy and return URLs | required, empty |
-| Hosted payment | Payment method, order status | empty, `pending_payment` |
-| Outbound webhooks | URL, signing secret, events | empty, empty, both |
+| Enable agentic checkout API | No | Turns the API on for the store view. |
+| API base path | `/acp/v1` | Path below the store URL where the API answers. |
+| Publish discovery document | No | Serves `/.well-known/acp.json`, so platforms can find the API. |
+| Session lifetime (minutes) | 60 | Open checkouts older than this are removed. |
+| Allowed clock skew (seconds) | 300 | Maximum difference between the time in a request and the server time. |
+| Requests per minute per client | 120 | Rate limit. 0 turns it off. |
+| Guest orders only | Yes | Yes places every order as a guest order. No asks buyers with an account to sign in on the store. |
+| Log error messages | No | Adds the error message to the log. Keep off in production, messages can contain request data. |
 
-Access to the section is controlled by the ACL resource `FalconMedia_AgenticCheckout::config`.
+### Catalog
 
-Create an API client and hand the values to the agent platform:
+![Catalog settings](docs/images/settings-catalog.png)
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Allowed product types | Simple | Product types an assistant can order. Products are requested by SKU. |
+| Allow backordered items | No | Accepts products that are on backorder. |
+| Allow virtual and downloadable products | No | Accepts products without shipping. |
+| Allow products that are not visible in the catalog | No | Accepts products with visibility "Not Visible Individually". |
+
+### Fulfillment
+
+![Fulfillment settings](docs/images/settings-fulfillment.png)
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Allowed shipping methods | Empty | Shipping methods the assistant can offer. Empty offers every method that returns a rate. |
+
+### Order limits
+
+![Order limit settings](docs/images/settings-limits.png)
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Minimum order total | 0 | In the base currency. 0 is no minimum. |
+| Maximum order total | 500 | In the base currency. 0 is no maximum. |
+| Allowed shipping countries | Empty | Empty allows every country the store ships to. |
+| Maximum open sessions per client | 50 | Limits how much stock one client can hold. 0 is no limit. |
+
+### Legal links
+
+![Legal link settings](docs/images/settings-legal.png)
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Require all three links before completing | Yes | A checkout cannot be completed while a link is empty. |
+| Terms of use, privacy policy and return policy URL | Empty | Links the assistant can show to the buyer. HTTPS only. |
+
+### Hosted payment
+
+![Hosted payment settings](docs/images/settings-payment.png)
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Payment method | Disabled | Method the buyer pays with. The list is empty until a payment add-on is installed. |
+| Order status after completion | Pending Payment | Status of the order until the buyer has paid. |
+| Cancel unpaid orders after (minutes) | 120 | Cancels unpaid agentic orders, see [Unpaid orders](#unpaid-orders). 0 turns it off. |
+
+### Outbound webhooks
+
+![Outbound webhook settings](docs/images/settings-webhook.png)
+
+| Setting | Default | What it does |
+| --- | --- | --- |
+| Webhook URL | Empty | Address of the AI platform that receives order updates. HTTPS only. |
+| Webhook signing secret | Empty | Signs the webhooks, so the platform can check the sender. Stored encrypted. |
+| Events to send | Both | Order created and order updated. |
+
+## API clients
+
+Every AI provider that places orders needs its own API client. Use the provider as the name, because that name is shown on the order:
 
 ```bash
-bin/magento falconmedia:agentic:client:create "Agent platform"
+bin/magento falconmedia:agentic:client:create "ChatGPT"
+bin/magento falconmedia:agentic:client:create "Gemini"
 bin/magento falconmedia:agentic:client:list
 bin/magento falconmedia:agentic:client:revoke 1
 ```
 
-The API key and signing secret are shown once. Only a SHA-256 hash of the API key is stored. The signing secret is stored encrypted with the Magento crypt key, because the HMAC check needs the original value.
+The API key and signing secret are shown once, so store them right away. Only a SHA-256 hash of the API key is stored. The signing secret is stored encrypted with the Magento crypt key, because the HMAC check needs the original value.
 
 ## Recognizing agentic orders
 
@@ -60,16 +149,11 @@ The order page shows a section with the API client and the checkout session id.
 
 ![Agentic Checkout section on the order page](docs/images/order-view.png)
 
-To see which AI provider placed an order, create one API client per provider and use the provider as its name:
-
-```bash
-bin/magento falconmedia:agentic:client:create "ChatGPT"
-bin/magento falconmedia:agentic:client:create "Gemini"
-```
-
 The name belongs to the API key and signing secret the request was authenticated with. Do not share one client between providers. Revoked clients keep their name on existing orders and stay in the filter.
 
-Everything is read from the tables of this package. Nothing is added to or written in the `sales_*` tables, and orders placed before this feature are recognized too. The column is not sortable, because sorting would need a join on the order grid.
+Everything is read from the tables of this package. Nothing is added to or written in the `sales_*` tables, and orders placed before version 0.3.0 are recognized too. The column is not sortable, because sorting would need a join on the order grid.
+
+The rest of this page is for developers.
 
 ## Requests
 
@@ -140,7 +224,7 @@ The interface has `getId()`, `isAvailable()`, `describe()` and `placeOrder(CartI
 
 ## Unpaid orders
 
-A cron job (`falconmedia_agentic_cancel_unpaid`, every 15 minutes) cancels orders of checkout sessions that are still unpaid (state `new` or `pending_payment`, nothing invoiced) after the lifetime in `Payment > Cancel unpaid orders after (minutes)` (default 120, 0 disables; unpaid orders hold stock until then). Orders are canceled one by one through the order management API, so every cancel fires the usual events and updates `updated_at`. Bank transfer and payment methods whose due date is at or below the lifetime are skipped. Magento core `sales_clean_orders` does not cancel agent orders in other states, so this job is the only cleanup for them; keep Magento cron running.
+A cron job (`falconmedia_agentic_cancel_unpaid`, every 15 minutes) cancels orders of checkout sessions that are still unpaid (state `new` or `pending_payment`, nothing invoiced) after the lifetime in `Hosted payment > Cancel unpaid orders after (minutes)` (default 120, 0 disables; unpaid orders hold stock until then). Orders are canceled one by one through the order management API, so every cancel fires the usual events and updates `updated_at`. Bank transfer and payment methods whose due date is at or below the lifetime are skipped. Magento core `sales_clean_orders` does not cancel agent orders in other states, so this job is the only cleanup for them; keep Magento cron running.
 
 ## ACP requests and sessions
 
