@@ -5,7 +5,7 @@
 - Admin order grid: column and filter "Agentic Checkout" with the API client that placed the order, also in the CSV and XML export.
 - Admin order page: section with the API client and the checkout session id.
 - Both read the package's own tables only; no native Magento table is changed or written to.
-- README with screenshots of the admin.
+- README with a setup guide, every setting explained and screenshots of the admin.
 
 ## 0.2.0 - 2026-12-06
 
