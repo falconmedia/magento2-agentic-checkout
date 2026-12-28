@@ -2,6 +2,13 @@
 
 Merchant side of the OpenAI Agentic Commerce Protocol (ACP) Agentic Checkout API for Magento 2 and Mage-OS. An agent creates a checkout session, updates it with items, buyer and fulfillment choices, and completes it. This package keeps the session on a real Magento quote and places a real Magento order.
 
+![Order overview in the Magento admin with the Agentic Checkout column](docs/images/order-grid.png)
+
+- AI agents can place real orders in your store, through the normal Magento cart and order services.
+- The order overview and the order page show which API client, and so which AI provider, placed an order.
+- Signed requests, idempotency, rate limits and order limits are built in. The module is off by default.
+- Own tables only: no native Magento table is altered.
+
 Implements ACP spec version `2026-01-16`. Requires PHP 8.2 or higher.
 
 ## Install
@@ -18,6 +25,8 @@ Cron must run: it sends webhooks and removes expired sessions (hourly, in batche
 ## Configure
 
 Stores > Configuration > Sales > Agentic Checkout, per store view. The module is off by default.
+
+![Agentic Checkout configuration in the Magento admin](docs/images/configuration.png)
 
 | Group | Field | Default |
 | --- | --- | --- |
@@ -43,7 +52,13 @@ The API key and signing secret are shown once. Only a SHA-256 hash of the API ke
 
 ## Recognizing agentic orders
 
-Sales > Orders has a column "Agentic Checkout" with the name of the API client that placed the order; it is empty for every other order. The filter with the same name shows all agentic orders or the orders of one client. The column and the filter also apply to the CSV and XML export and to mass actions. The order page shows a section with the API client and the checkout session id.
+Sales > Orders has a column "Agentic Checkout" with the name of the API client that placed the order; it is empty for every other order. The filter with the same name shows all agentic orders or the orders of one client. The column and the filter also apply to the CSV and XML export and to mass actions.
+
+![Order overview filtered on agentic orders](docs/images/order-grid-filter.png)
+
+The order page shows a section with the API client and the checkout session id.
+
+![Agentic Checkout section on the order page](docs/images/order-view.png)
 
 To see which AI provider placed an order, create one API client per provider and use the provider as its name:
 
@@ -107,7 +122,7 @@ A payment integration supplies the pay page per payment method by implementing `
 
 The method must also be active for the store. A provider that throws is logged and the order permalink falls back to the store home page, so an order save never fails on it. A placement failure (for example a method that is not available for the address) returns a 422 `processing_error` with param `$.payment_data.handler_id` and the reason.
 
-Only registered methods are offered in the admin. No provider is shipped, so a fresh install cannot complete sessions.
+Only registered methods are offered in the admin. No provider is shipped, so a fresh install cannot complete sessions. Separate packages add one for [Mollie](https://github.com/falconmedia/magento2-agentic-checkout-mollie) and [MultiSafepay](https://github.com/falconmedia/magento2-agentic-checkout-multisafepay); check which version of this module they support.
 
 Add-on packages register a handler that implements `FalconMedia\AgenticCheckout\Api\PaymentHandlerInterface`:
 
@@ -152,7 +167,7 @@ ACP and discovery requests do not start a frontend session and do not set a `PHP
 
 ## Database policy
 
-The package creates its own tables (`falconmedia_agentic_client`, `_session`, `_idempotency`, `_webhook_outbox`) and never alters native Magento tables or updates native rows in bulk. Sessions reference quote and order rows with foreign keys that cascade on delete. Quotes and orders are created and changed only through the Magento cart and order services.
+The package creates its own tables (`falconmedia_agentic_client`, `_session`, `_idempotency`, `_webhook_outbox`, `_throttle`) and never alters native Magento tables or updates native rows in bulk. Sessions reference quote and order rows with foreign keys that cascade on delete. Quotes and orders are created and changed only through the Magento cart and order services.
 
 ## Tests
 
